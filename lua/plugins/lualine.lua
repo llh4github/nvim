@@ -15,6 +15,9 @@ return {
       { "location", padding = { left = 1, right = 1 } },
     }
 
+    -- 在右侧区域最前面显示当前 buffer 已连接的 LSP 客户端（如 moonbit-lsp）
+    table.insert(opts.sections.lualine_x, 1, { "lsp_status", icon = "" })
+
     -- 不使用 > < 作为分隔符，仅用空格分隔各段
     opts.options.section_separators = { left = "", right = "" }
     opts.options.component_separators = { left = "", right = "" }
