@@ -1,5 +1,9 @@
 # Repository Guidelines
 
+## 项目概览
+
+使用中文回答。
+
 这是一个基于 **LazyVim** 的 Neovim 配置文件仓库。核心目标是提供一个可复用的 Neovim 配置模板，集成常用插件（如 CodeCompanion ACP、格式化工具、颜色主题等），并通过 `lazy.nvim` 管理插件生命周期。
 
 - **用途**: 个人Neovim 配置起点，支持快速部署和扩展。
@@ -22,20 +26,22 @@
 
 ```
 init.lua
-  └─ require("config.lazy")           -- 引导 lazy.nvim
-       ├─ 若 lazy.nvim 不存在 → git clone 到 stdpath('data')/lazy/lazy.nvim
-       └─ require("lazy").setup({
-            spec = {
-              { "LazyVim/LazyVim", import = "lazyvim.plugins" },  -- LazyVim 内置插件
-              { import = "plugins" }                             -- 本地 lua/plugins/*.lua
-            },
-            defaults = { lazy = false },  -- 本地插件默认禁用延迟加载
-            install = { colorscheme = { "tokyonight" } },
-            checker = { enabled = true, notify = false },
-            performance = {
-              rtp = { disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin" } }
-            }
-          })
+  ├─ require("config.lazy")             -- 引导 lazy.nvim
+  │    ├─ 若 lazy.nvim 不存在 → git clone 到 stdpath('data')/lazy/lazy.nvim
+  │    └─ require("lazy").setup({
+  │         spec = {
+  │           { "LazyVim/LazyVim", import = "lazyvim.plugins" },  -- LazyVim 内置插件
+  │           { import = "plugins" }                             -- 本地 lua/plugins/*.lua
+  │         },
+  │         defaults = { lazy = false },  -- 本地插件默认禁用延迟加载
+  │         install = { colorscheme = { "tokyonight" } },
+  │         checker = { enabled = true, notify = false },
+  │         performance = {
+  │           rtp = { disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin" } }
+  │         }
+  │       })
+  ├─ vim.o.guifont = "Maple Mono NF CN:h14"  -- 所有 GUI 前端生效
+  └─ require("config.neovide").setup()    -- Neovide 专有配置
 ```
 
 ### 配置加载顺序
@@ -68,6 +74,7 @@ return {
 | `lua/config/options.lua` | Neovim 基础选项（行号、剪贴板、LSP 诊断等） |
 | `lua/config/keymaps.lua` | 自定义按键映射，覆盖 LazyVim 默认值 |
 | `lua/config/autocmds.lua` | 自动命令（如文件末尾换行） |
+| `lua/config/neovide.lua` | Neovide GUI 配置（标题栏、光标、IME），仅 `vim.g.neovide` 时生效 |
 | `lua/plugins/` | 插件配置目录，每个文件返回一个插件规范表 |
 | `docs/` | CodeCompanion ACP 集成设计和配置文档 |
 | `lazyvim.json` | LazyVim 扩展清单和版本声明 |
@@ -147,16 +154,31 @@ end, { desc = "Terminal (Root Dir)" })
 
 ### GUI 配置（Neovide）
 
-仅在 `vim.g.neovide` 为真时应用：
+GUI 配置分两处：
+
+- `init.lua`：`vim.o.guifont` 对所有 GUI 前端生效（Neovide / nvim-qt），放在 `if vim.g.neovide` 之外；
+  nvim-qt 启动时读取 `guifont` 并回写 `~/.config/nvim-qt/nvim-qt.conf`（`[Gui] Font=`）。
+- `lua/config/neovide.lua`：仅在 `vim.g.neovide` 为真时生效，负责标题栏、光标、IME 等 Neovide 专有选项。
 
 ```lua
-if vim.g.neovide then
-  vim.g.neovide_title_background_color = string.format("%x", ...)
-  vim.o.guifont = "JetBrainsMono Nerd Font:h16"
+-- init.lua
+vim.o.guifont = "Maple Mono NF CN:h14"
+require("config.neovide").setup()
+
+-- lua/config/neovide.lua
+local M = {}
+
+function M.setup()
+  if not vim.g.neovide then
+    return
+  end
+
   vim.g.neovide_title_text_color = "pink"
-  vim.g.neovide_remember_window_size = true
   vim.g.neovide_cursor_vfx_mode = "pixiedust"
+  -- ...
 end
+
+return M
 ```
 
 ### ACP 适配器配置模式
@@ -200,7 +222,7 @@ interactions = {
 
 ### 配置文件
 
-- **`lazyvim.json`** - LazyVim 扩展声明（version: 8, 13 个 extras，含 `lang.go`）
+- **`lazyvim.json`** - LazyVim 扩展声明（version: 8, 14 个 extras，含 `lang.go`、`lang.python`）
 - **`stylua.toml`** - Lua 格式化规则（2 空格, 120 列）
 - **`.gitignore`** - 忽略 `lazy-lock.json`, `data/`, `debug/`, `.neoconf.json` 等
 
@@ -209,6 +231,9 @@ interactions = {
 - **`lua/config/options.lua`** - 基础选项设置
 - **`lua/config/keymaps.lua`** - 按键映射（VeryLazy 加载）
 - **`lua/config/autocmds.lua`** - 自动命令（VeryLazy 加载）
+- **`lua/config/neovide.lua`** - Neovide GUI 配置（标题栏、光标、IME）
+- **`lua/plugins/lualine.lua`** - 状态栏配置（行列位置、文件编码、LSP 状态）
+- **`lua/plugins/moonbit.lua`** - MoonBit 语言支持（treesitter、mooncakes、mooncake 补全）
 - **`lua/plugins/codecompanion.lua`** - CodeCompanion ACP 集成（含 `omp` 适配器）
 - **`lua/plugins/formatter.lua`** - Conform 格式化配置
 - **`lua/plugins/colorscheme.lua`** - Tokyo Night 主题配置
@@ -226,7 +251,7 @@ interactions = {
 
 - **Windows 11** - 主要开发平台（`win32 10.0.26200`）
 - **GUI**: Neovide（可选，仅在 `vim.g.neovide` 时启用）
-- **字体**: JetBrainsMono Nerd Font h16
+- **字体**: Maple Mono NF CN h14（与终端 nvim 一致）
 
 ### 工具约束
 

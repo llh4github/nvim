@@ -24,9 +24,7 @@ function M.setup()
     end,
   })
 
-  -- 字体（家族名取本机注册表中的实际名字）
-  vim.o.guifont = "JetBrainsMono Nerd Font Mono:h16"
-
+  -- 字体由 init.lua 统一设置（对所有 GUI 前端生效），此处不再重复
   -- 光标
   vim.g.neovide_cursor_antialiasing = true
   vim.g.neovide_cursor_animate_in_insert_mode = false
