@@ -237,6 +237,7 @@ interactions = {
 - **`lua/plugins/codecompanion.lua`** - CodeCompanion ACP 集成（含 `omp` 适配器）
 - **`lua/plugins/formatter.lua`** - Conform 格式化配置
 - **`lua/plugins/colorscheme.lua`** - Tokyo Night 主题配置
+- **`lua/plugins/icons.lua`** - mini.icons 文件图标补充（MoonBit）
 
 ## 运行时与工具偏好
 
