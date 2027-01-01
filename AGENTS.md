@@ -1,11 +1,20 @@
 # Repository Guidelines
 
-## 项目概览
-
-使用中文回答。
 这是一个基于 **LazyVim** 的 Neovim 配置文件仓库。核心目标是提供一个可复用的 Neovim 配置模板，集成常用插件（如 CodeCompanion ACP、格式化工具、颜色主题等），并通过 `lazy.nvim` 管理插件生命周期。
 
 - **用途**: 个人Neovim 配置起点，支持快速部署和扩展。
+
+## 语言规范
+
+• 思考与推理（内部 chain-of-thought、思维链、草稿推演）：语言不限，默认英文即可，不必翻译成中文。
+• 面向用户的最终输出：一律使用简体中文，包括但不限于：
+  • 结论、判断、建议
+  • 对代码的解释、方案对比、权衡说明
+  • 总结、摘要、变更说明、commit message 描述
+  • 报错原因、排查过程、下一步建议
+• 代码本身（标识符、API 名、关键字）保持英文；代码注释用中文。
+• 文档与注释里的专有名词保留英文原词（如 tracing、cancellation safety、MSRV），不生硬翻译。
+• 例外：用户当轮明确用英文提问，或明确要求英文输出时，跟随用户当轮语言。
 
 ## 架构与数据流
 
@@ -191,7 +200,7 @@ interactions = {
 
 ### 配置文件
 
-- **`lazyvim.json`** - LazyVim 扩展声明（version: 8, 12 个 extras）
+- **`lazyvim.json`** - LazyVim 扩展声明（version: 8, 13 个 extras，含 `lang.go`）
 - **`stylua.toml`** - Lua 格式化规则（2 空格, 120 列）
 - **`.gitignore`** - 忽略 `lazy-lock.json`, `data/`, `debug/`, `.neoconf.json` 等
 
